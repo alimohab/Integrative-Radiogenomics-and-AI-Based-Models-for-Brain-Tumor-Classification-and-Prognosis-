@@ -4,6 +4,15 @@
 **Institution:** Zewail City of Science, Technology and Innovation, School of Computational Sciences and Artificial Intelligence
 **Instructor:** Dr. Saeed Mohsen
 
+**Team**
+
+| Name | Student ID |
+|---|---|
+| Ali Mohab | 202300786 |
+| Mostafa Nashaat | 202202075 |
+| Mohamed Hatem | 202301610 |
+| Mohamed Osama | 202201273 |
+
 A reproducible AI pipeline that classifies brain MRI slices into **glioma**, **meningioma** and **pituitary tumor**. It compares handcrafted PyRadiomics features with classical machine learning, three fine-tuned CNNs, hybrid and fusion models, and ensembles, and explains the predictions with Grad-CAM, LIME and SHAP.
 
 **Best model:** a soft-voting ensemble of three CNNs reaches **98.72% test accuracy** (95% CI 97.96–99.49%), macro F1 0.9871 and ROC-AUC 0.9991 on 784 held-out images.
