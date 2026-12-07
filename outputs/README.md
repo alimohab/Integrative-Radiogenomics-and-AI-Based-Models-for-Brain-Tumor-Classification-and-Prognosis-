@@ -32,7 +32,7 @@ Brain Tumor MRI Dataset (Kaggle: masoudnickparvar/brain-tumor-mri-dataset), whic
 
 ## How to run
 1. Create a Kaggle notebook, add the dataset above, enable GPU and Internet.
-2. Upload brain_tumor_classification.ipynb and choose Run All, or locally: pip install -r requirements.txt, set DATA_DIR to the dataset folder and OUT to an output folder.
+2. Upload project2-braintumor-v3-advanced.ipynb and choose Run All. To run locally, use pip install -r requirements.txt from the repository root and run the notebook: it downloads the dataset with kagglehub into ./kagglehub_cache and writes to ./outputs.
 3. Retraining uses the same seed (42) and configuration (config.json).
 
 ## Folder structure

@@ -28,6 +28,7 @@
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \begin{center}
@@ -53,7 +54,7 @@ Accurate preoperative differentiation of primary brain tumors---specifically \te
 \end{enumerate}
 
 \section{Dataset}
-We utilize the publicly available \textbf{Brain Tumor MRI Dataset} (\texttt{masoudnickparvar/brain-tumor-mri-dataset} on Kaggle, which incorporates the Figshare T1-weighted contrast-enhanced MRI dataset of Cheng et al., 2015). We focus on the three primary tumor categories: \textbf{glioma}, \textbf{meningioma}, and \textbf{pituitary}. Prior to modeling, exact duplicate slices are removed via SHA-256 hashing and the deduplicated cohort is partitioned into a stratified 70\% training, 15\% validation, and 15\% test split.
+We use the \textbf{Figshare Brain Tumor MRI Dataset} option of the project brief (Cheng et al., 2015: T1-weighted contrast-enhanced slices of glioma, meningioma and pituitary tumors), obtained through the Kaggle \textbf{Brain Tumor MRI Dataset} compilation (\texttt{masoudnickparvar/\allowbreak brain-tumor-mri-dataset}), which also adds images from the SARTAJ dataset. We focus on the three primary tumor categories: \textbf{glioma}, \textbf{meningioma}, and \textbf{pituitary}. Prior to modeling, exact duplicate slices are removed via SHA-256 hashing and the deduplicated cohort is partitioned into a stratified 70\% training, 15\% validation, and 15\% test split.
 
 \section{Proposed Methodology}
 \begin{itemize}[leftmargin=1.5em]
@@ -73,7 +74,7 @@ We utilize the publicly available \textbf{Brain Tumor MRI Dataset} (\texttt{maso
     Phase 1 & Literature review, dataset acquisition, quality control, and preprocessing & Proposal, Literature Review \\
     Phase 2 & PyRadiomics extraction, classical ML tuning, and CNN training & Trained models, CV results \\
     Phase 3 & Hybrid fusion, ensemble evaluation, statistical tests, and XAI (Grad-CAM, LIME, SHAP) & Figures, result tables \\
-    Phase 4 & Final academic report, presentation slides, README, and packaged archive & Final Report, Slides, ZIP \\
+    Phase 4 & Final academic report, presentation slides, README, and packaged archive & Final Report, Slides, WinRAR archive \\
     \bottomrule
 \end{tabularx}
 \end{center}

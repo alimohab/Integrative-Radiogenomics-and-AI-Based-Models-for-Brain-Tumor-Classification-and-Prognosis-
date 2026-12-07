@@ -42,7 +42,7 @@
     \begin{columns}
         \column{0.48\textwidth}
         \begin{itemize}
-            \item \textbf{Source:} Brain Tumor MRI Dataset (Cheng et al., 2015 Figshare).
+            \item \textbf{Source:} Figshare brain tumor dataset (Cheng et al., 2015), via the Kaggle Brain Tumor MRI Dataset compilation (adds SARTAJ images).
             \item \textbf{QC:} 5,400 indexed $\rightarrow$ \textbf{179 duplicates removed} $\rightarrow$ \textbf{5,221 unique images} (0 unreadable, 0 label conflicts).
             \item \textbf{Split (70/15/15):} 3,654 train / 783 val / 784 test.
             \item \textbf{Preprocessing:} Crop, resize ($224$/$288$ px), median denoise, CLAHE, brain mask.
@@ -116,7 +116,7 @@
 
 \begin{frame}{7. Limitations, Ethics \& Conclusion}
     \begin{itemize}
-        \item \textbf{Limitations:} 2D slices lack patient IDs and 3D multi-parametric MRI (FLAIR/T2); CNNs need post-hoc calibration (ECE 0.0984 vs.\ XGBoost 0.0326); no external clinical validation yet.
+        \item \textbf{Limitations:} no patient IDs, so slices of one patient may fall in both train and test (scores likely optimistic); mixed Figshare/SARTAJ sources; 2D T1-CE only (no FLAIR/T2, clinical or genomic data); CNNs need calibration (ECE 0.098 vs.\ XGBoost 0.033); no external validation.
         \item \textbf{Ethics:} Public de-identified data only; strictly for academic research, not clinical diagnosis.
         \item \textbf{Conclusion:} Reproducible 13-model framework achieving \textbf{98.72\% accuracy} and \textbf{0.9991 ROC-AUC} with quantitative visual and tabular explainability.
     \end{itemize}

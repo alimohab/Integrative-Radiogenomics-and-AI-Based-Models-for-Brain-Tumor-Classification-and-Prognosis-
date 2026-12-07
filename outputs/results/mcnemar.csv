@@ -1,5 +1,5 @@
 Model A (best),Model B,A right / B wrong,A wrong / B right,p-value
-"Ensemble (3 CNNs, TTA soft voting)",LogReg,97,3,0.0
+"Ensemble (3 CNNs, TTA soft voting)",LogReg,97,3,1.4044568480883404e-20
 "Ensemble (3 CNNs, TTA soft voting)",SVM,50,3,2.639675145132969e-10
 "Ensemble (3 CNNs, TTA soft voting)",RandomForest,56,1,8.523182160047327e-13
 "Ensemble (3 CNNs, TTA soft voting)",ExtraTrees,52,1,6.50957066028468e-12

@@ -27,6 +27,7 @@
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
 
+\setlength{\emergencystretch}{3em}
 \begin{document}
 
 \begin{center}
@@ -39,55 +40,90 @@
 \end{center}
 
 \section{Overview and Thematic Scope}
-This literature review synthesizes 10 peer-reviewed studies (including 6 published within the last five years, 2021--2025) across five core areas specified for the project: (1) brain tumor classification using MRI, (2) radiomics in neuro-oncology, (3) deep learning for medical image analysis, (4) AI-based brain tumor prognosis, and (5) explainable AI (XAI) in healthcare.
+This literature review covers 19 peer-reviewed studies, 10 of them published within the last five years (2021--2026), across the five areas required by the project brief: (1) brain tumor classification using MRI, (2) radiomics in neuro-oncology, (3) deep learning for medical image analysis, (4) AI-based brain tumor prognosis, and (5) explainable AI (XAI) in healthcare. Full references are listed at the end.
 
 \section{Thematic Synthesis}
 
 \subsection{Brain Tumor Classification Using MRI}
-Cheng et al.\ (2015) introduced the benchmark Figshare T1-weighted contrast-enhanced (T1-CE) MRI dataset comprising 3,064 slices from 233 patients across glioma, meningioma, and pituitary tumor classes, and demonstrated that augmenting tumor regions via image dilation and ring-form partition with bag-of-words features improved classification accuracy to 91.28\%. Subsequent studies on this benchmark have shown that modern transfer-learning pipelines substantially outperform classical bag-of-visual-words approaches, provided that duplicate slices and intensity variations are carefully controlled.
+Cheng et al.\ [1] introduced the Figshare T1-weighted contrast-enhanced (T1-CE) MRI dataset of 3,064 slices from 233 patients with glioma, meningioma and pituitary tumors, the dataset used in this project. Augmenting the tumor region and partitioning it into ring-shaped subregions with bag-of-words features reached 91.28\% accuracy. Transfer learning has since raised reported accuracy on this benchmark: Aziz et al.\ [10] compared ResNet, EfficientNet, MobileNet and DenseNet on Figshare and reached 97.1\% with a fine-tuned, regularized DenseNet. Ta\c{s}c\i{} [11] combined DenseNet201 deep features, Grad-CAM tumor localization, feature selection and an SVM, reporting 99.97\% on the three-class Figshare data and 98.65\% on a four-class Kaggle dataset.
+
+These high figures must be read with care. Akdam et al.\ [12] found that 39.7\% of the test images of a widely used public four-class dataset had a duplicate in the development data. On a non-overlapping external dataset, accuracy fell from 98.68\% to 87.29\%, showing that internal results on these compilations can be optimistic.
 
 \subsection{Radiomics in Neuro-Oncology}
-Van Griethuysen et al.\ (2017) standardized high-throughput medical image feature extraction through the open-source \texttt{PyRadiomics} platform, enabling reproducible computation of shape, first-order intensity, and second-order texture matrices (GLCM, GLRLM, GLSZM, GLDM, NGTDM) alongside Laplacian-of-Gaussian (LoG) and wavelet decompositions. In neuro-oncology, Kickingereder et al.\ (2016) and subsequent radiogenomic studies demonstrated that quantitative MRI texture and edge-filtered intensity features capture intratumoral heterogeneity associated with tumor grade and molecular subtypes.
+Van Griethuysen et al.\ [2] released \texttt{PyRadiomics}, an open-source platform that standardizes the extraction of shape, first-order intensity and texture features (GLCM, GLRLM, GLSZM, GLDM, NGTDM), including features computed on Laplacian-of-Gaussian (LoG) and wavelet-filtered images. Abdel Razek et al.\ [13] reviewed the clinical uses of AI and radiomics in neuro-oncology imaging, including tumor characterization and grading. Fan et al.\ [14] reviewed AI-based MRI radiomics and radiogenomics in glioma, where imaging features are linked to molecular markers such as IDH mutation status, the radiogenomic direction named in this project's title.
 
 \subsection{Deep Learning for Medical Image Analysis}
-Convolutional neural networks have become the dominant paradigm for automated MRI analysis. DenseNet (Huang et al., 2017) promotes feature reuse and gradient flow across layers, EfficientNet (Tan \& Le, 2019) balances depth, width, and resolution via compound scaling, and RegNet (Radosavovic et al., 2020) provides regular, hardware-efficient design spaces. Recent comparative studies (2022--2024) on the Cheng Figshare MRI dataset report 96\%--99\% classification accuracy using fine-tuned EfficientNet and DenseNet backbones, while hybrid frameworks such as BODenseXGB (2025) combine dense convolutional embeddings with gradient-boosted trees to improve robustness.
+Convolutional neural networks (CNNs) are the dominant approach for automated MRI analysis. DenseNet [3] reuses features through dense connections, EfficientNet [4] scales depth, width and resolution together, and RegNet [5] defines regular, hardware-efficient design spaces. All three are available with ImageNet weights, which makes transfer learning practical on small medical datasets such as Figshare [10, 11].
 
 \subsection{AI-Based Brain Tumor Prognosis}
-Beyond tumor-type classification, multimodal AI models integrate MRI-derived radiomic and deep features with clinical covariates (such as age and extent of resection) for glioma grading and overall survival prediction. Bakas et al.\ (2018) established the BraTS multimodal benchmark for segmentation and survival prognosis, demonstrating that combining automated volumetric/radiomic descriptors with clinical variables improves risk stratification over clinical features alone.
+Bakas et al.\ [6] established the BraTS benchmark for tumor segmentation, progression assessment and overall survival (OS) prediction from multi-parametric MRI. Fathi Kazerooni et al.\ [15] combined clinical measures, radiomic and deep features, and genomic data for 516 IDH-wildtype glioblastoma patients; the concordance index for OS rose from 0.65 with clinical data alone to 0.75 with all data types. Hajianfar et al.\ [16] compared 504 combinations of preprocessing, feature selection and survival models on 119 glioblastoma patients and found that LoG-filtered radiomic features ($\sigma = 1$\,mm) gave the best time-to-event prediction (C-index 0.77). Karabacak et al.\ [17] trained a PyRadiomics-based NGBoost survival model on 499 UPENN-GBM patients and validated it externally on 366 UCSF-PDGM patients (C-index 0.725).
 
 \subsection{Explainable AI (XAI) in Healthcare}
-Clinical adoption of AI in neuro-oncology requires transparent, verifiable reasoning. Post-hoc attribution methods include LIME (Ribeiro et al., 2016) for local superpixel perturbation, SHAP (Lundberg \& Lee, 2017) for game-theoretic feature attribution on tabular radiomic models, and Grad-CAM (Selvaraju et al., 2017) for spatial class-activation heatmaps in CNNs. Recent medical imaging XAI studies (2023--2025) emphasize combining Grad-CAM with LIME and SHAP to verify that networks attend to true tumor pathology rather than skull or background artifacts.
+Clinical adoption requires models whose reasoning can be checked. LIME [7] explains individual predictions with local surrogate models over superpixels, SHAP [8] attributes predictions to features using Shapley values, and Grad-CAM [9] produces class-specific heatmaps for CNNs. Van der Velden et al.\ [18] surveyed XAI in deep-learning medical image analysis and stressed that explanations themselves need evaluation. Saranya and Suganya [19] applied Grad-CAM, LIME and SHAP together to glioma, meningioma and pituitary classification and found that the three methods agreed that the models relied mainly on tumor regions.
 
 \section{Summary of Reviewed Literature}
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.4cm} L}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{2.5cm} L}
     \toprule
-    \textbf{Study (Year)} & \textbf{Theme} & \textbf{Key Contribution / Finding} \\
+    \textbf{Study (Year)} & \textbf{Theme} & \textbf{Key contribution / finding} \\
     \midrule
-    Cheng et al.\ (2015) & MRI Classification & Introduced 3,064-slice T1-CE Figshare dataset; ring-partitioned tumor ROI features (91.28\% acc). \\
-    Ribeiro et al.\ (2016) & Explainable AI & Proposed LIME for model-agnostic local superpixel explanations. \\
-    van Griethuysen et al.\ (2017) & Radiomics & Released \texttt{PyRadiomics} standardizing shape, intensity, texture, LoG, and wavelet features. \\
-    Selvaraju et al.\ (2017) & Explainable AI & Proposed Grad-CAM for spatial visual explanations in CNNs. \\
-    Lundberg \& Lee (2017) & Explainable AI & Unified Shapley additive explanations (SHAP) for consistent tabular feature attribution. \\
-    Bakas et al.\ (2018) & Prognosis / BraTS & Benchmarked multimodal MRI segmentation and overall survival prognosis. \\
-    Tan \& Le (2019) & Deep Learning & Introduced EfficientNet compound scaling for high-accuracy transfer learning. \\
-    Radosavovic et al.\ (2020) & Deep Learning & Designed RegNet architectures with strong accuracy-compute trade-offs. \\
-    MDPI XAI MRI Study (2023) & DL + Grad-CAM & Combined VGG-19/EfficientNet with Grad-CAM/Grad-CAM++ for multi-class MRI localization. \\
-    IEEE Access XAI Study (2025) & DL + LIME/Grad-CAM & Compared VGG16, ResNet50, EfficientNetB0 with Grad-CAM and LIME to audit boundary artifacts. \\
-    BODenseXGB (2025) & Hybrid DL + ML & Fused DenseNet deep representations with XGBoost for multi-class brain tumor MRI classification. \\
+    Cheng et al.\ (2015) [1] & MRI classification & Figshare T1-CE dataset (3,064 slices, 233 patients); 91.28\% accuracy. \\
+    van Griethuysen et al.\ (2017) [2] & Radiomics & \texttt{PyRadiomics}: standardized shape, intensity, texture, LoG and wavelet features. \\
+    Huang et al.\ (2017) [3] & Deep learning & DenseNet: dense connections for feature reuse. \\
+    Tan \& Le (2019) [4] & Deep learning & EfficientNet: compound scaling of depth, width and resolution. \\
+    Radosavovic et al.\ (2020) [5] & Deep learning & RegNet: regular, efficient network design spaces. \\
+    Bakas et al.\ (2018) [6] & Prognosis & BraTS benchmark for segmentation, progression and survival prediction. \\
+    Ribeiro et al.\ (2016) [7] & XAI & LIME: local, model-agnostic explanations. \\
+    Lundberg \& Lee (2017) [8] & XAI & SHAP: Shapley-value feature attribution. \\
+    Selvaraju et al.\ (2017) [9] & XAI & Grad-CAM: class-specific heatmaps for CNNs. \\
+    \midrule
+    \multicolumn{3}{l}{\textit{Published within the last five years (2021--2026)}} \\
+    Abdel Razek et al.\ (2021) [13] & Radiomics & Review of AI and radiomics in neuro-oncology imaging. \\
+    Fathi Kazerooni et al.\ (2022) [15] & Prognosis & Clinical + radiomic + genomic data improve GBM survival prediction (C-index 0.65 to 0.75). \\
+    van der Velden et al.\ (2022) [18] & XAI & Survey of XAI in deep-learning medical image analysis. \\
+    Ta\c{s}c\i{} (2023) [11] & MRI classification, XAI & DenseNet201 features + Grad-CAM + SVM; 99.97\% on Figshare. \\
+    Hajianfar et al.\ (2023) [16] & Prognosis, radiomics & LoG ($\sigma=1$\,mm) radiomics best for GBM time-to-event survival (C-index 0.77). \\
+    Aziz et al.\ (2024) [10] & MRI classification & Fine-tuned DenseNet reaches 97.1\% on Figshare. \\
+    Fan et al.\ (2024) [14] & Radiomics, radiogenomics & Review of AI-based MRI radiomics and radiogenomics in glioma. \\
+    Karabacak et al.\ (2024) [17] & Prognosis & PyRadiomics + NGBoost survival model with external validation (C-index 0.725). \\
+    Akdam et al.\ (2026) [12] & MRI classification & Duplicate-aware evaluation; accuracy drops from 98.7\% internal to 87.3\% external. \\
+    Saranya \& Suganya (2026) [19] & XAI & Grad-CAM, LIME and SHAP agree on tumor-focused attention. \\
     \bottomrule
 \end{tabularx}
 \end{center}
 
 \section{Identified Research Gaps}
 \begin{enumerate}[leftmargin=1.5em]
-    \item \textbf{Data leakage from duplicate slices:} Many published studies on public Kaggle MRI compilations split data without deduplicating identical slices across folders, inflating test accuracy.
-    \item \textbf{Lack of head-to-head radiomics vs.\ deep learning vs.\ fusion benchmarks:} Few pipelines evaluate PyRadiomics, multiple modern CNNs, deep-feature hybrids, and ensembles on the exact same deduplicated split with statistical significance testing (McNemar, bootstrap CIs, and calibration ECE).
-    \item \textbf{Qualitative-only XAI:} Grad-CAM is typically inspected visually without quantifying what fraction of activation energy actually falls inside the brain/tumor foreground versus background artifacts.
+    \item \textbf{Data leakage on public compilations:} many studies split Kaggle-style compilations without removing duplicate images, and very few split by patient. Akdam et al.\ [12] show how much this can inflate accuracy.
+    \item \textbf{Few head-to-head comparisons:} few studies compare PyRadiomics models, several modern CNNs, deep-feature hybrids and ensembles on the same deduplicated split with significance tests, confidence intervals and calibration.
+    \item \textbf{Mostly qualitative XAI:} Grad-CAM maps are usually inspected visually, without measuring how much of the activation falls on brain tissue rather than background.
 \end{enumerate}
 
-Our framework directly addresses all three gaps via SHA-256 deduplication, a unified 13-model benchmark with statistical testing, and quantitative Grad-CAM brain-focus scoring paired with LIME and SHAP.
+This project addresses these gaps with SHA-256 deduplication before splitting, a 13-model benchmark with McNemar tests, bootstrap confidence intervals and calibration error, and a quantitative Grad-CAM brain-focus score alongside LIME and SHAP. It does not remove the patient-overlap risk, which remains a limitation because the Kaggle images carry no patient IDs.
+
+\section*{References}
+\begin{enumerate}[leftmargin=2em, label={[\arabic*]}]
+    \item Cheng, J., Huang, W., Cao, S., et al.\ (2015). Enhanced performance of brain tumor classification via tumor region augmentation and partition. \textit{PLoS ONE}, 10(10), e0140381. \url{https://doi.org/10.1371/journal.pone.0140381}
+    \item van Griethuysen, J.J.M., Fedorov, A., Parmar, C., et al.\ (2017). Computational radiomics system to decode the radiographic phenotype. \textit{Cancer Research}, 77(21), e104--e107. \url{https://doi.org/10.1158/0008-5472.CAN-17-0339}
+    \item Huang, G., Liu, Z., van der Maaten, L., \& Weinberger, K.Q.\ (2017). Densely connected convolutional networks. \textit{CVPR}, 4700--4708.
+    \item Tan, M., \& Le, Q.\ (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. \textit{ICML}, 6105--6114.
+    \item Radosavovic, I., Kosaraju, R.P., Girshick, R., He, K., \& Doll\'ar, P.\ (2020). Designing network design spaces. \textit{CVPR}, 10428--10436.
+    \item Bakas, S., Reyes, M., Jakab, A., et al.\ (2018). Identifying the best machine learning algorithms for brain tumor segmentation, progression assessment, and overall survival prediction in the BRATS challenge. \textit{arXiv:1811.02629}.
+    \item Ribeiro, M.T., Singh, S., \& Guestrin, C.\ (2016). ``Why should I trust you?'': Explaining the predictions of any classifier. \textit{KDD}, 1135--1144.
+    \item Lundberg, S.M., \& Lee, S.-I.\ (2017). A unified approach to interpreting model predictions. \textit{NeurIPS}, 4765--4774.
+    \item Selvaraju, R.R., Cogswell, M., Das, A., et al.\ (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. \textit{ICCV}, 618--626.
+    \item Aziz, N., Minallah, N., Frnda, J., Sher, M., Zeeshan, M., \& Durrani, A.H.\ (2024). Precision meets generalization: Enhancing brain tumor classification via pretrained DenseNet with global average pooling and hyperparameter tuning. \textit{PLoS ONE}, 19(9), e0307825. \url{https://doi.org/10.1371/journal.pone.0307825}
+    \item Ta\c{s}c\i{}, B.\ (2023). Attention deep feature extraction from brain MRIs in explainable mode: DGXAINet. \textit{Diagnostics}, 13(5), 859. \url{https://doi.org/10.3390/diagnostics13050859}
+    \item Akdam, N., Eryesil, Y., \& Koklu, M.\ (2026). Explainable transfer learning for brain tumor MRI classification: Leakage-aware evaluation, Grey Wolf Optimizer-based hyperparameter tuning, and quantitative attribution analysis. \textit{Diagnostics}, 16(22), 3753. \url{https://doi.org/10.3390/diagnostics16223753}
+    \item Abdel Razek, A.A.K., Alksas, A., Shehata, M., et al.\ (2021). Clinical applications of artificial intelligence and radiomics in neuro-oncology imaging. \textit{Insights into Imaging}, 12. \url{https://doi.org/10.1186/s13244-021-01102-6}
+    \item Fan, H., Luo, Y., Gu, F., et al.\ (2024). Artificial intelligence-based MRI radiomics and radiogenomics in glioma. \textit{Cancer Imaging}, 24. \url{https://doi.org/10.1186/s40644-024-00682-y}
+    \item Fathi Kazerooni, A., Saxena, S., Toorens, E., et al.\ (2022). Clinical measures, radiomics, and genomics offer synergistic value in AI-based prediction of overall survival in patients with glioblastoma. \textit{Scientific Reports}, 12. \url{https://doi.org/10.1038/s41598-022-12699-z}
+    \item Hajianfar, G., Haddadi Avval, A., Hosseini, S.A., et al.\ (2023). Time-to-event overall survival prediction in glioblastoma multiforme patients using magnetic resonance imaging radiomics. \textit{La Radiologia Medica}, 128. \url{https://doi.org/10.1007/s11547-023-01725-3}
+    \item Karabacak, M., Patil, S., Gersey, Z.C., Komotar, R.J., \& Margetis, K.\ (2024). Radiomics-based machine learning with natural gradient boosting for continuous survival prediction in glioblastoma. \textit{Cancers}, 16(21), 3614. \url{https://doi.org/10.3390/cancers16213614}
+    \item van der Velden, B.H.M., Kuijf, H.J., Gilhuijs, K.G.A., \& Viergever, M.A.\ (2022). Explainable artificial intelligence (XAI) in deep learning-based medical image analysis. \textit{Medical Image Analysis}, 79, 102470. \url{https://doi.org/10.1016/j.media.2022.102470}
+    \item Saranya, K.R., \& Suganya, Y.\ (2026). Empirical evaluation of post hoc interpretability methods for clinical trust in deep learning diagnostics. \textit{Diagnostics}, 16(20), 3407. \url{https://doi.org/10.3390/diagnostics16203407}
+\end{enumerate}
 
 \end{document}
