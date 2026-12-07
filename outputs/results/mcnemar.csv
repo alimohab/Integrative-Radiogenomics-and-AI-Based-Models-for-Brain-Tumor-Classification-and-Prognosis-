@@ -1,0 +1,13 @@
+Model A (best),Model B,A right / B wrong,A wrong / B right,p-value
+"Ensemble (3 CNNs, TTA soft voting)",LogReg,97,3,0.0
+"Ensemble (3 CNNs, TTA soft voting)",SVM,50,3,2.639675145132969e-10
+"Ensemble (3 CNNs, TTA soft voting)",RandomForest,56,1,8.523182160047327e-13
+"Ensemble (3 CNNs, TTA soft voting)",ExtraTrees,52,1,6.50957066028468e-12
+"Ensemble (3 CNNs, TTA soft voting)",XGBoost,37,1,1.3647818764006558e-08
+"Ensemble (3 CNNs, TTA soft voting)",LightGBM,42,1,1.0610642364738965e-09
+"Ensemble (3 CNNs, TTA soft voting)",EfficientNet-B3,1,0,1.0
+"Ensemble (3 CNNs, TTA soft voting)",DenseNet121,3,1,0.6170750774519739
+"Ensemble (3 CNNs, TTA soft voting)",RegNetY-3.2GF,4,1,0.37109336952269756
+"Ensemble (3 CNNs, TTA soft voting)",RegNetY-3.2GF features + SVM,5,0,0.07363827012030255
+"Ensemble (3 CNNs, TTA soft voting)",Fusion (radiomics + deep),3,0,0.24821307898992362
+"Ensemble (3 CNNs, TTA soft voting)",Stacking ensemble,2,0,0.47950012218695337

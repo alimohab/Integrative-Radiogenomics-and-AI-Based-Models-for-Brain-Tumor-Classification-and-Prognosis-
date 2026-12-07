@@ -1,0 +1,353 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{HTML}{1B365D}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{muted}{HTML}{4A5568}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=accent,
+    pdftitle={Integrative Radiogenomics and AI-Based Models for Brain Tumor Classification and Prognosis}
+}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+
+    {\Large \textbf{\textcolor{primary}{Zewail City of Science, Technology, and Innovation}}\par}
+    \vspace{0.4cm}
+    {\large School of Computational Sciences and Artificial Intelligence\par}
+    \vspace{0.8cm}
+    {\large \textbf{Final Project (Fall 2026)}\par}
+    \vspace{0.2cm}
+    {\large Multimedia Analytics (DSAI 413)\par}
+
+    \vspace{2.5cm}
+    \rule{\textwidth}{1.5pt}
+    \vspace{0.6cm}
+
+    {\LARGE \textbf{\textcolor{primary}{Integrative Radiogenomics and AI-Based Models for Brain Tumor Classification and Prognosis}}\par}
+
+    \vspace{0.6cm}
+    \rule{\textwidth}{1.5pt}
+    \vspace{1.2cm}
+
+    {\large \textit{\textcolor{muted}{Development and Evaluation of a Multimodal AI Framework for MRI-Based Brain Tumor Classification and Prognosis}}\par}
+
+    \vfill
+\end{titlepage}
+
+% Section 1
+\section{Project Overview}
+
+This practical project aims to design, implement, and evaluate an artificial intelligence (AI)-based framework that uses magnetic resonance imaging (MRI) data to support brain tumor classification and prognosis. Students will work with publicly available brain tumor MRI datasets, extract clinically meaningful imaging features, train machine learning and deep learning models, and assess their performance using standard evaluation metrics.
+
+The project focuses on the practical application of radiomics and artificial intelligence in neuro-oncology. Students will gain hands-on experience in medical image preprocessing, feature extraction, model training, model evaluation, explainability, and scientific reporting.
+
+The final deliverable will be a working AI pipeline capable of performing at least one primary classification task, such as:
+\begin{itemize}
+    \item Glioma versus meningioma versus pituitary tumor classification.
+    \item Low-grade glioma versus glioblastoma classification.
+    \item IDH mutation status prediction, if a suitable linked dataset is available.
+\end{itemize}
+
+Students may also include an optional survival prediction component using clinical and imaging features.
+
+% Section 2
+\section{Learning Outcomes}
+
+By completing this project, students will be able to:
+\begin{enumerate}
+    \item Apply appropriate preprocessing techniques to medical MRI data.
+    \item Extract radiomic and deep-learning-based features from brain MRI scans.
+    \item Develop machine learning and deep learning models for brain tumor classification.
+    \item Evaluate models using appropriate performance metrics.
+    \item Apply explainable AI techniques to interpret model predictions.
+    \item Compare the performance of different modeling approaches.
+    \item Document the complete experimental workflow in a reproducible manner.
+    \item Communicate technical and clinical findings through a written report and oral presentation.
+\end{enumerate}
+
+% Section 3
+\section{Project Objectives}
+
+\begin{enumerate}[start=9]
+    \item Build a reproducible data-processing pipeline for brain MRI data.
+    \item Perform image preprocessing, including skull stripping, intensity normalization, registration where needed, and quality control.
+    \item Extract radiomic features from MRI sequences using tools such as PyRadiomics.
+    \item Train and compare AI models, including classical machine learning models and deep learning models.
+    \item Evaluate model performance using accuracy, precision, recall, F1-score, ROC-AUC, and confusion matrices.
+    \item Apply explainability methods, such as SHAP, LIME, Grad-CAM, or feature-importance analysis.
+    \item Prepare a final technical report describing the methodology, results, limitations, and clinical relevance.
+    \item Present the project in a short academic presentation and demonstration.
+\end{enumerate}
+
+% Section 4
+\section{Datasets}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4cm} L L}
+    \toprule
+    \textbf{Dataset} & \textbf{Main Use} & \textbf{Recommended Task} \\
+    \midrule
+    BraTS & Large multi-institutional MRI dataset with expert segmentation labels & Tumor segmentation, glioma grading, classification \\
+    REMBRANDT & MRI, genomic, and clinical data & Glioma classification, radiogenomic analysis \\
+    TCGA-GBM/LGG & Genomic and clinical data with limited MRI & Genomic biomarker prediction, survival analysis \\
+    UCSF-PDGM & Standardized MRI with genomic and clinical information & Advanced MRI-based classification \\
+    Figshare Brain Tumor MRI Dataset & Simplified MRI classification dataset & Tumor type classification \\
+    \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Preferred Dataset}
+
+BraTS is recommended as the primary dataset because it is large, publicly accessible, widely validated, and contains high-quality expert annotations. It is particularly suitable for tumor segmentation and MRI-based classification tasks.
+
+The Figshare Brain Tumor MRI Dataset may be used as a simpler alternative if computational resources or time are limited.
+
+% Section 5
+\section{Required Tasks}
+
+\subsection*{Task 1: Literature Review}
+Students must review recent studies on:
+\begin{itemize}
+    \item Brain tumor classification using MRI.
+    \item Radiomics in neuro-oncology.
+    \item Deep learning for medical image analysis.
+    \item AI-based brain tumor prognosis.
+    \item Explainable AI in healthcare.
+\end{itemize}
+The literature review should identify at least 8--10 relevant academic papers, with at least five published within the last five years.
+
+\subsection*{Task 2: Data Collection and Preprocessing}
+Students must:
+\begin{itemize}
+    \item Download and organize the selected dataset.
+    \item Inspect data quality and class distribution.
+    \item Perform preprocessing steps such as image resizing or resampling, intensity normalization, noise reduction if required, skull stripping if applicable, data augmentation, and train-validation-test splitting.
+\end{itemize}
+The dataset must be divided into training, validation, and testing sets. A typical split is 70\% training, 15\% validation, and 15\% testing, although cross-validation may also be used.
+
+\subsection*{Task 3: Feature Extraction}
+Students must extract features using at least one of the following approaches:
+\begin{itemize}
+    \item Handcrafted radiomic features: shape features, first-order intensity features, texture features, and wavelet or LoG-filtered features.
+    \item Deep learning features: features learned automatically by CNNs, Vision Transformers, or other suitable architectures.
+\end{itemize}
+The recommended tool for radiomic feature extraction is PyRadiomics.
+
+\subsection*{Task 4: Model Development}
+Students must implement and compare at least two models. Possible models include:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} L}
+    \toprule
+    \textbf{Model Type} & \textbf{Examples} \\
+    \midrule
+    Classical machine learning & SVM, Random Forest, XGBoost, Logistic Regression \\
+    Deep learning & CNN, ResNet, EfficientNet, U-Net, Vision Transformer \\
+    Ensemble models & Voting classifier, stacking, model fusion \\
+    Multimodal models & MRI features combined with clinical variables \\
+    \bottomrule
+\end{tabularx}
+\end{center}
+
+At least one deep learning model should be included if computational resources permit.
+
+\subsection*{Task 5: Model Evaluation}
+Students must evaluate models using appropriate metrics:
+\begin{itemize}
+    \item Accuracy.
+    \item Precision.
+    \item Recall.
+    \item F1-score.
+    \item ROC-AUC.
+    \item Confusion matrix.
+    \item Sensitivity and specificity.
+    \item Cross-validation results, where applicable.
+\end{itemize}
+For segmentation tasks, students should also report Dice score, Intersection over Union (IoU), and Hausdorff distance, if applicable.
+
+\subsection*{Task 6: Explainability}
+Students must include at least one explainability method, such as:
+\begin{itemize}
+    \item SHAP.
+    \item LIME.
+    \item Grad-CAM.
+    \item Feature importance plots.
+    \item Attention map visualization.
+\end{itemize}
+The explainability analysis should identify which imaging regions or features contributed most to the model's predictions.
+
+\subsection*{Task 7: Documentation and Reproducibility}
+Students must provide:
+\begin{itemize}
+    \item A well-organized GitHub repository or project folder.
+    \item A clear README file.
+    \item A requirements file or environment file.
+    \item Reproducible code.
+    \item Trained model files or instructions for retraining.
+    \item Figures, tables, and result summaries.
+\end{itemize}
+
+% Section 6
+\section{Suggested Project Workflow}
+
+\begin{enumerate}
+    \item Problem Definition
+    \item Literature Review
+    \item Dataset Selection and Download
+    \item Data Preprocessing and Quality Control
+    \item Feature Extraction
+    \item Model Training and Tuning
+    \item Model Evaluation and Comparison
+    \item Explainability Analysis
+    \item Report Writing
+    \item Final Presentation and Demonstration
+\end{enumerate}
+
+% Section 7
+\section{Deliverables}
+
+\textbf{Note:} Students should deliver/send a WinRAR file on Moodle including the following items in the table:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4cm} L >{\raggedright\arraybackslash}p{1.8cm}}
+    \toprule
+    \textbf{Deliverable} & \textbf{Description} & \textbf{Weight} \\
+    \midrule
+    Project Proposal & Short proposal including problem statement, objectives, dataset, methods, and timeline & 10\% \\
+    Literature Review & Review of relevant academic papers and identification of research gap & 10\% \\
+    Working Code & Complete, documented, and reproducible implementation & 25\% \\
+    Experimental Results & Model comparison tables, figures, and evaluation metrics & 20\% \\
+    Final Report & Academic-style report including introduction, methodology, results, discussion, limitations, and conclusion & 25\% \\
+    Presentation and Demonstration & Oral presentation and live or recorded demonstration & 10\% \\
+    \bottomrule
+\end{tabularx}
+\end{center}
+
+% Section 8
+\section{Final Report Structure}
+
+\begin{itemize}
+    \item Title Page
+    \item Abstract
+    \item Introduction
+    \item Problem Statement
+    \item Literature Review
+    \item Methodology
+    \item Experimental Results
+    \item Discussion
+    \item Limitations
+    \item Conclusion and Future Work
+    \item References
+    \item Appendix
+\end{itemize}
+
+The Methodology section should include dataset description, preprocessing, feature extraction, model architecture, training procedure, and evaluation metrics. The Appendix may include additional figures, code snippets, hyperparameters, and additional results.
+
+% Section 9
+\section{Evaluation Criteria}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm} L L L L}
+    \toprule
+    \textbf{Criterion} & \textbf{Excellent} & \textbf{Good} & \textbf{Satisfactory} & \textbf{Needs Improvement} \\
+    \midrule
+    Problem Definition & Clear, focused, and clinically relevant & Clear but slightly broad & Basic problem definition & Unclear or incomplete \\
+    Data Handling & Robust preprocessing and quality control & Appropriate preprocessing & Basic preprocessing & Poor or missing preprocessing \\
+    Technical Implementation & Efficient, reproducible, and well-documented & Mostly reproducible & Functional but limited documentation & Incomplete or non-reproducible \\
+    Model Performance & Strong and well-validated results & Good results with appropriate validation & Basic results & Weak or invalid evaluation \\
+    Explainability & Deep interpretation of model behavior & Clear explanation & Basic explanation & Missing \\
+    Report Quality & Professional, academic, and complete & Clear and complete & Basic report & Poorly organized \\
+    Presentation & Confident, clear, and well-structured & Clear presentation & Basic presentation & Unclear or incomplete \\
+    \bottomrule
+\end{tabularx}
+\end{center}
+
+% Section 10
+\section{Tools and Technologies}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.5cm} L}
+    \toprule
+    \textbf{Purpose} & \textbf{Recommended Tools} \\
+    \midrule
+    Programming & Python \\
+    Data processing & NumPy, Pandas, Scikit-learn \\
+    Medical imaging & SimpleITK, NiBabel, MONAI \\
+    Radiomics & PyRadiomics \\
+    Deep learning & TensorFlow, Keras, or PyTorch \\
+    Visualization & Matplotlib, Seaborn, Plotly \\
+    Explainability & SHAP, LIME, Grad-CAM \\
+    Image visualization & 3D Slicer, ITK-SNAP \\
+    Version control & GitHub or GitLab \\
+    Documentation & Jupyter Notebook, Google Colab, LaTeX, or Microsoft Word \\
+    \bottomrule
+\end{tabularx}
+\end{center}
+
+% Section 11
+\section{Ethical Considerations}
+
+\begin{itemize}
+    \item Use only publicly available and properly licensed datasets.
+    \item Do not attempt to identify individual patients.
+    \item Do not share private patient information.
+    \item Clearly state dataset sources and licenses.
+    \item Acknowledge dataset limitations.
+    \item Avoid claiming clinical readiness without external validation.
+    \item Discuss potential bias and generalizability limitations.
+\end{itemize}
+
+% Section 12
+\section{Expected Outcome}
+
+\begin{enumerate}[start=17]
+    \item A complete AI pipeline for brain tumor classification or prognosis.
+    \item A comparison of at least two modeling approaches.
+    \item Quantitative performance results using appropriate metrics.
+    \item Visual explanations of model predictions.
+    \item A professional academic report.
+    \item A clear presentation demonstrating the project workflow and findings.
+\end{enumerate}
+
+The project should demonstrate not only technical implementation but also scientific reasoning, reproducibility, critical evaluation, and awareness of clinical limitations.
+
+\vspace{0.8cm}
+\textbf{Note:} The Team includes maximum 4 individuals.
+
+\textbf{Note:} The deadline for submission of this project is: 2 / 12 / 2026.
+
+\vspace{0.6cm}
+\textit{Best Wishes -- Dr. Saeed Mohsen}
+
+\end{document}

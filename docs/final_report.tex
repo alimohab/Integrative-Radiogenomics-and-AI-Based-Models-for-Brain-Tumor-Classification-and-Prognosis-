@@ -1,0 +1,277 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\graphicspath{{../outputs/figures/}}
+
+\definecolor{primary}{HTML}{1B365D}
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{muted}{HTML}{4A5568}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    urlcolor=accent,
+    pdftitle={Final Technical Report: Brain Tumor MRI Classification Using Radiomics, Deep Learning, and Explainable AI}
+}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% 1. Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    {\Large \textbf{\textcolor{primary}{Zewail City of Science, Technology, and Innovation}}\par}
+    \vspace{0.3cm}
+    {\large School of Computational Sciences and Artificial Intelligence\par}
+    \vspace{0.8cm}
+    {\large \textbf{Final Project Report (Fall 2026)}\par}
+    \vspace{0.2cm}
+    {\large Multimedia Analytics (DSAI 413)\par}
+
+    \vspace{2.2cm}
+    \rule{\textwidth}{1.5pt}
+    \vspace{0.5cm}
+    {\LARGE \textbf{\textcolor{primary}{Integrative Radiomics, Deep Learning, and Explainable AI for Brain Tumor MRI Classification}}\par}
+    \vspace{0.5cm}
+    \rule{\textwidth}{1.5pt}
+    \vspace{1.0cm}
+    {\large \textit{\textcolor{muted}{A Reproducible Multimodal Benchmarking, Ensemble, and Interpretability Pipeline on T1-Weighted Contrast-Enhanced MRI}}\par}
+    \vfill
+    {\normalsize \textbf{Seed:} 42 \quad|\quad \textbf{Environment:} Python 3.10, PyTorch 2.11 CUDA, PyRadiomics 3.1\par}
+    \vspace{0.4cm}
+    {\normalsize December 2026\par}
+\end{titlepage}
+
+% 2. Abstract
+\begin{abstract}
+Automated differentiation of glioma, meningioma, and pituitary tumors from T1-weighted contrast-enhanced (T1-CE) magnetic resonance imaging (MRI) can assist neuro-oncological triage and surgical planning. We present a reproducible end-to-end AI framework evaluated on 5,400 MRI slices from the Kaggle Brain Tumor MRI Dataset (incorporating Cheng et al., 2015). Following strict quality control and SHA-256 deduplication (removing 179 duplicate slices, leaving 5,221 unique images), we partition the cohort into a stratified 70\%/15\%/15\% train/validation/test split (3,654 / 783 / 784). We benchmark 13 models across four paradigms: (1) six classical machine learning classifiers trained on 565 \texttt{PyRadiomics} features (Original, LoG, and Wavelet); (2) three fine-tuned CNNs (\texttt{EfficientNet-B3}, \texttt{DenseNet121}, \texttt{RegNetY-3.2GF}) at $288\times288$ resolution trained with AdamW, One-Cycle LR, AMP, label smoothing, MixUp/CutMix, EMA, and test-time augmentation (TTA); (3) hybrid models (\texttt{RegNetY-3.2GF} deep features + SVM, and radiomics + deep feature fusion); and (4) soft-voting and stacking ensembles. On the held-out test set, the 3-CNN TTA soft-voting ensemble achieves the highest performance with \textbf{98.72\% accuracy} (95\% CI: [97.96\%, 99.49\%]), \textbf{0.9871 macro F1}, and \textbf{0.9991 ROC-AUC}, outperforming the best classical radiomics model (\texttt{XGBoost}: 94.13\% accuracy, 0.9409 macro F1; McNemar $p = 1.36\times10^{-8}$). Explainability analysis using Grad-CAM (mean 85.63\% activation energy inside the brain mask), LIME, and SHAP confirms that models focus on pathologically relevant tumor regions and edge-filtered intensity/texture biomarkers.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% 3. Introduction
+\section{Introduction}
+Primary brain tumors represent a heterogeneous group of neoplasms requiring rapid and accurate radiological characterization. Among the most prevalent intracranial tumors, gliomas arise from glial cells and often exhibit infiltrative margins, meningiomas originate from the meninges with well-circumscribed dural attachments, and pituitary adenomas localize within the sella turcica. While T1-weighted contrast-enhanced (T1-CE) MRI is the clinical standard for initial assessment, visual overlap between tumor subtypes and inter-observer variability motivate computer-aided diagnosis (CAD) systems.
+
+In medical imaging AI, two complementary paradigms have emerged: \textit{radiomics}, which extracts engineered quantitative descriptors of shape, intensity, and texture, and \textit{deep learning}, which learns hierarchical spatial representations directly from pixels. However, clinical translation requires more than high accuracy; it demands leakage-free evaluation, statistical validation, probability calibration, and transparent explainability.
+
+% 4. Problem Statement
+\section{Problem Statement}
+Given a 2D T1-CE brain MRI slice $x \in \mathbb{R}^{H \times W}$, the objective is to predict its tumor class $y \in \{\text{glioma}, \text{meningioma}, \text{pituitary}\}$ while:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Eliminating duplicate-image data leakage prior to train/validation/test splitting.
+    \item Rigorously comparing handcrafted radiomic pipelines against modern CNNs, hybrid feature fusion, and ensembles on an identical test split.
+    \item Quantifying uncertainty (bootstrap 95\% confidence intervals), statistical significance (McNemar's test), and calibration (Expected Calibration Error).
+    \item Providing multi-modal explainability (Grad-CAM, LIME, SHAP) to verify clinically plausible model behavior.
+\end{enumerate}
+
+% 5. Literature Review
+\section{Literature Review}
+Cheng et al.\ (2015) established the 3,064-slice Figshare T1-CE benchmark (glioma, meningioma, pituitary) and demonstrated that tumor-region augmentation with bag-of-words features reached 91.28\% accuracy. Van Griethuysen et al.\ (2017) standardized radiomic feature extraction via \texttt{PyRadiomics}, enabling reproducible shape, first-order, and texture (GLCM, GLRLM, GLSZM, GLDM, NGTDM) descriptors across LoG and wavelet filters.
+
+In deep learning, DenseNet (Huang et al., 2017), EfficientNet (Tan \& Le, 2019), and RegNet (Radosavovic et al., 2020) enabled high-accuracy transfer learning on medical MRI. Recent studies (2022--2025) on the Figshare benchmark report 96\%--99\% accuracy using EfficientNet/DenseNet variants and hybrid deep-feature + gradient-boosted architectures (e.g., BODenseXGB, 2025). For prognosis, Bakas et al.\ (2018) demonstrated the value of multimodal imaging and clinical features in BraTS. Finally, explainability methods---LIME (Ribeiro et al., 2016), SHAP (Lundberg \& Lee, 2017), and Grad-CAM (Selvaraju et al., 2017)---have been widely adopted in recent 2023--2025 neuro-oncology studies to audit spatial attention and feature attribution. However, many prior works lack deduplication checks, statistical significance testing, or quantitative Grad-CAM localization metrics, which this project explicitly addresses.
+
+% 6. Methodology
+\section{Methodology}
+
+\subsection{Dataset and Quality Control}
+We used the Brain Tumor MRI Dataset (\texttt{masoudnickparvar/brain-tumor-mri-dataset}), selecting the three tumor classes (\texttt{glioma}, \texttt{meningioma}, \texttt{pituitary}). Automated quality control (\texttt{quality\_control.csv}) inspected all 5,400 images: 0 were unreadable, 179 exact duplicates were detected via SHA-256 hashing and removed, and 0 hashes had conflicting labels, yielding \textbf{5,221 unique images}. These were stratified into 70\% training (3,654: 1,245 glioma, 1,179 meningioma, 1,230 pituitary), 15\% validation (783: 267 / 252 / 264), and 15\% testing (784: 267 / 253 / 264).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{data_overview.png}
+    \caption{Class distribution and dataset overview after SHA-256 deduplication ($N=5,221$).}
+    \label{fig:data_overview}
+\end{figure}
+
+\subsection{Image Preprocessing and Augmentation}
+Each MRI slice underwent: (1) foreground bounding-box cropping to remove empty background borders; (2) resizing ($224\times224$ for radiomics and classical ML; $288\times288$ for CNNs); (3) $3\times3$ median denoising; (4) Contrast Limited Adaptive Histogram Equalization (CLAHE) followed by min-max normalization; and (5) approximate skull-stripping via morphological brain-mask extraction. During CNN training, geometric and intensity augmentations (random flips, rotations, affine shifts, brightness/contrast jitter) were applied, alongside batch-level MixUp/CutMix ($p = 0.5$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{preprocessing_steps.png}
+    \caption{MRI preprocessing pipeline: raw slice, foreground crop, median denoising, CLAHE normalization, and brain mask.}
+    \label{fig:preprocessing}
+\end{figure}
+
+\subsection{Feature Extraction}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Handcrafted Radiomics:} Using \texttt{PyRadiomics} (\texttt{binWidth=8}), we extracted \textbf{565} features per image across \texttt{Original}, \texttt{LoG} ($\sigma \in \{1.0, 3.0, 5.0\}$ mm), and \texttt{Wavelet} transforms, covering \texttt{shape2D}, \texttt{firstorder}, \texttt{glcm}, \texttt{glrlm}, \texttt{glszm}, \texttt{gldm}, and \texttt{ngtdm} classes.
+    \item \textbf{Deep Features:} Penultimate-layer embeddings were extracted from the best validation CNN (\texttt{RegNetY-3.2GF}) for hybrid SVM classification and radiomics-deep fusion.
+\end{itemize}
+
+\subsection{Model Development and Training}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Classical ML (6 models):} \texttt{LogReg}, \texttt{SVM}, \texttt{RandomForest}, \texttt{ExtraTrees}, \texttt{XGBoost}, and \texttt{LightGBM} wrapped in a leak-free pipeline (median imputation, zero-variance removal, standard scaling, \texttt{SelectKBest}) tuned via 5-fold stratified CV.
+    \item \textbf{Deep CNNs (3 models):} \texttt{EfficientNet-B3} (LR $5\times10^{-4}$), \texttt{DenseNet121} (LR $4\times10^{-4}$), and \texttt{RegNetY-3.2GF} (LR $4\times10^{-4}$) trained for 18 epochs (batch size 32) with AdamW (weight decay 0.05), One-Cycle LR, mixed precision (AMP), gradient clipping (2.0), label smoothing (0.1), EMA ($\text{decay}=0.998$), and horizontal-flip TTA.
+    \item \textbf{Hybrids \& Ensembles (4 models):} \texttt{RegNetY-3.2GF features + SVM}, \texttt{Fusion (radiomics + deep)} via regularized Logistic Regression, \texttt{Ensemble (3 CNNs, TTA soft voting)}, and \texttt{Stacking ensemble} (meta-learner on validation probabilities of the 3 CNNs + XGBoost + LightGBM + SVM).
+\end{itemize}
+
+% 7. Experimental Results
+\section{Experimental Results}
+
+\subsection{5-Fold Cross-Validation (Radiomics)}
+Table~\ref{tab:cv} summarizes 5-fold cross-validation performance on the training+validation radiomic set. \texttt{LightGBM} ($0.9254 \pm 0.0058$ CV accuracy) and \texttt{SVM} ($0.9243 \pm 0.0075$) led the classical models.
+
+\begin{table}[H]
+\centering
+\caption{5-Fold Stratified Cross-Validation Results on Radiomic Features.}
+\label{tab:cv}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{CV Accuracy} & \textbf{CV Macro F1} & \textbf{CV ROC-AUC} \\
+\midrule
+LightGBM & $0.9254 \pm 0.0058$ & $0.9254 \pm 0.0058$ & $0.9856 \pm 0.0012$ \\
+SVM & $0.9243 \pm 0.0075$ & $0.9241 \pm 0.0074$ & $0.9825 \pm 0.0030$ \\
+XGBoost & $0.9207 \pm 0.0078$ & $0.9206 \pm 0.0077$ & $0.9837 \pm 0.0017$ \\
+ExtraTrees & $0.9096 \pm 0.0057$ & $0.9095 \pm 0.0058$ & $0.9849 \pm 0.0018$ \\
+RandomForest & $0.9031 \pm 0.0080$ & $0.9031 \pm 0.0081$ & $0.9789 \pm 0.0020$ \\
+LogReg & $0.8686 \pm 0.0234$ & $0.8681 \pm 0.0235$ & $0.9629 \pm 0.0048$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Held-Out Test Set Comparison ($N=784$)}
+Table~\ref{tab:test} reports test-set performance across all 13 models with 1,000-sample bootstrap 95\% confidence intervals. The \textbf{3-CNN TTA soft-voting ensemble} achieved the highest accuracy (\textbf{0.9872}), macro F1 (\textbf{0.9871}), and specificity (\textbf{0.9936}), while \texttt{XGBoost} led the pure radiomics models (\textbf{0.9413} accuracy, up from v1 SVM's 0.8929).
+
+\begin{table}[H]
+\centering
+\caption{Held-Out Test Set Performance Across All 13 Models ($N=784$).}
+\label{tab:test}
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Val Acc} & \textbf{Test Acc} & \textbf{Acc 95\% CI} & \textbf{Macro F1} & \textbf{ROC-AUC} & \textbf{Specificity} \\
+\midrule
+\textbf{Ensemble (3 CNNs, TTA soft voting)} & \textbf{0.9885} & \textbf{0.9872} & \textbf{[0.9796, 0.9949]} & \textbf{0.9871} & \textbf{0.9991} & \textbf{0.9936} \\
+EfficientNet-B3 & 0.9872 & 0.9860 & [0.9770, 0.9936] & 0.9858 & 0.9983 & 0.9930 \\
+Stacking ensemble & 0.9872 & 0.9847 & [0.9758, 0.9923] & 0.9845 & 0.9982 & 0.9924 \\
+DenseNet121 & 0.9808 & 0.9847 & [0.9758, 0.9923] & 0.9845 & 0.9992 & 0.9923 \\
+RegNetY-3.2GF & 0.9872 & 0.9834 & [0.9745, 0.9911] & 0.9833 & 0.9967 & 0.9918 \\
+Fusion (radiomics + deep) & 0.9872 & 0.9834 & [0.9745, 0.9911] & 0.9833 & 0.9953 & 0.9917 \\
+RegNetY-3.2GF features + SVM & 0.9808 & 0.9809 & [0.9707, 0.9898] & 0.9807 & 0.9976 & 0.9904 \\
+XGBoost (best radiomics) & 0.9361 & 0.9413 & [0.9247, 0.9566] & 0.9409 & 0.9856 & 0.9708 \\
+LightGBM & 0.9400 & 0.9349 & [0.9171, 0.9515] & 0.9345 & 0.9864 & 0.9677 \\
+SVM & 0.9349 & 0.9273 & [0.9082, 0.9452] & 0.9270 & 0.9877 & 0.9639 \\
+ExtraTrees & 0.9170 & 0.9222 & [0.9031, 0.9401] & 0.9218 & 0.9872 & 0.9613 \\
+RandomForest & 0.9106 & 0.9171 & [0.8954, 0.9362] & 0.9167 & 0.9823 & 0.9587 \\
+LogReg & 0.8825 & 0.8673 & [0.8444, 0.8903] & 0.8670 & 0.9671 & 0.9340 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{model_comparison.png}
+    \caption{Model comparison across radiomics, CNNs, hybrids, and ensembles.}
+    \label{fig:model_comp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{confusion_matrices.png}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{roc_curves.png}
+    \end{minipage}
+    \caption{Confusion matrices (left) and multi-class ROC curves (right) on the held-out test set.}
+    \label{fig:cm_roc}
+\end{figure}
+
+\subsection{Per-Class Performance, Calibration, and Statistical Testing}
+For the best model (\texttt{Ensemble (3 CNNs, TTA soft voting)}), per-class sensitivity/specificity/AUC were: \textbf{glioma} ($0.9888 / 0.9981 / 0.9987$), \textbf{meningioma} ($0.9763 / 0.9925 / 0.9988$), and \textbf{pituitary} ($0.9962 / 0.9904 / 0.9998$), making meningioma the hardest class. McNemar's test confirmed the ensemble significantly outperformed all six radiomics models ($p \le 1.36\times10^{-8}$ vs.\ XGBoost), while differences among top deep/ensemble models were not statistically significant ($p = 0.248$--$1.000$). Expected Calibration Error (ECE) was lowest for \texttt{XGBoost} ($0.0326$), compared to \texttt{RegNetY-3.2GF} ($0.0979$) and the \texttt{3-CNN Ensemble} ($0.0984$), reflecting the expected softening effect of label smoothing ($0.1$) and MixUp/CutMix.
+
+\subsection{Explainability Analysis (Grad-CAM, LIME, SHAP)}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Grad-CAM:} Across evaluated test samples, \textbf{85.63\%} of Grad-CAM activation energy fell inside the skull-stripped brain mask (99.22\% prediction accuracy on the evaluated subset), confirming focus on intracranial pathology rather than background borders.
+    \item \textbf{SHAP (Radiomics):} The most informative radiomic image filter was \texttt{log} and feature class was \texttt{firstorder}. Top global features were \texttt{log-sigma-1-0-mm-3D\_firstorder\_Median} ($0.8504$), \texttt{wavelet-H\_glcm\_Correlation} ($0.5434$), and \texttt{log-sigma-3-0-mm-3D\_firstorder\_Median} ($0.4137$).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{gradcam_EfficientNet-B3.png}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{shap_bar.png}
+    \end{minipage}
+    \caption{Grad-CAM spatial explanations for EfficientNet-B3 (left) and SHAP mean $|$value$|$ per class (right).}
+    \label{fig:xai}
+\end{figure}
+
+% 8. Discussion
+\section{Discussion}
+The +0.0449 macro F1 gap between the best single CNN (\texttt{EfficientNet-B3}: 0.9858) and the best radiomics model (\texttt{XGBoost}: 0.9409) demonstrates that end-to-end convolutional representations capture multi-scale spatial context more effectively than whole-brain-mask radiomics on 2D slices. Nevertheless, upgrading the radiomics pipeline with LoG/Wavelet filters and gradient-boosted trees improved classical F1 from 0.8928 (v1 SVM) to 0.9409 (v3 XGBoost). Furthermore, \texttt{XGBoost} exhibited superior raw probability calibration (ECE 0.0326 vs.\ 0.0984), suggesting that temperature scaling should be applied to label-smoothed CNNs before clinical probability thresholding.
+
+% 9. Limitations
+\section{Limitations}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{2D slices without patient IDs:} The dataset provides 2D slices without patient identifiers; although SHA-256 deduplication eliminated exact slice duplicates, multiple slices from the same patient could still appear across splits.
+    \item \textbf{Single-sequence T1-CE MRI:} Only T1-CE slices are available, lacking multi-parametric 3D volumetric sequences (FLAIR, T1, T2) and clinical/genomic metadata (e.g., IDH status, survival).
+    \item \textbf{Lack of external validation:} All results are evaluated on an internal held-out split; multi-institutional external validation is required prior to clinical deployment.
+\end{enumerate}
+
+% 10. Conclusion and Future Work
+\section{Conclusion and Future Work}
+We developed and validated a reproducible 13-model benchmarking and explainability framework for brain tumor MRI classification. The 3-CNN TTA soft-voting ensemble achieved 98.72\% accuracy and 0.9991 ROC-AUC on 784 deduplicated test slices, while Grad-CAM, LIME, and SHAP confirmed clinically grounded spatial and texture attributions. Future work will extend this pipeline to 3D multi-parametric BraTS volumes for joint tumor segmentation, glioma grading (LGG vs.\ HGG), and multimodal survival prognosis, alongside post-hoc temperature scaling for CNN calibration.
+
+% 11. References
+\section{References}
+\begin{enumerate}[leftmargin=1.5em, label={[\arabic*]}]
+    \item Cheng, J., et al.\ (2015). Enhanced Performance of Brain Tumor Classification via Tumor Region Augmentation and Partition. \textit{PLoS ONE}, 10(10), e0140381.
+    \item van Griethuysen, J.J.M., et al.\ (2017). Computational Radiomics System to Decode the Radiographic Phenotype. \textit{Cancer Research}, 77(21), e104--e107.
+    \item Huang, G., Liu, Z., van der Maaten, L., \& Weinberger, K.Q.\ (2017). Densely Connected Convolutional Networks. \textit{CVPR}.
+    \item Tan, M., \& Le, Q.\ (2019). EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks. \textit{ICML}.
+    \item Radosavovic, I., et al.\ (2020). Designing Network Design Spaces (RegNet). \textit{CVPR}.
+    \item Selvaraju, R.R., et al.\ (2017). Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization. \textit{ICCV}.
+    \item Lundberg, S.M., \& Lee, S.I.\ (2017). A Unified Approach to Interpreting Model Predictions (SHAP). \textit{NeurIPS}.
+    \item Ribeiro, M.T., Singh, S., \& Guestrin, C.\ (2016). ``Why Should I Trust You?'': Explaining the Predictions of Any Classifier (LIME). \textit{KDD}.
+    \item Bakas, S., et al.\ (2018). Identifying the Best Machine Learning Algorithms for Brain Tumor Segmentation, Progression Assessment, and Overall Survival Prediction in the BRATS Challenge. \textit{arXiv:1811.02629}.
+    \item Recent Explainable Deep Learning \& Hybrid Radiomics MRI Studies (2023--2025): Grad-CAM/LIME MRI localization (\textit{MDPI}, 2023; \textit{IEEE Access}, 2025) and BODenseXGB hybrid classification (\textit{Image and Vision Computing}, 2025).
+\end{enumerate}
+
+% 12. Appendix
+\appendix
+\section{Appendix: Reproducibility Configuration \& Additional Figures}
+All experiments were executed with fixed random seed \texttt{42}. Key configuration parameters (\texttt{outputs/config.json}): image size $224\times224$ (radiomics) / $288\times288$ (CNNs), 18 epochs, batch size 32, label smoothing 0.1, MixUp/CutMix $p=0.5$, EMA decay 0.998, and PyRadiomics \texttt{binWidth=8}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{learning_curves.png}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{calibration_and_improvement.png}
+    \end{minipage}
+    \caption{CNN training/validation learning curves (left) and calibration ECE \& v1-to-v3 improvement (right).}
+    \label{fig:app_curves}
+\end{figure}
+
+\end{document}

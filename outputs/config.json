@@ -1,0 +1,28 @@
+{
+  "seed": 42,
+  "image_size": 224,
+  "epochs": 18,
+  "batch_size": 32,
+  "classes": [
+    "glioma",
+    "meningioma",
+    "pituitary"
+  ],
+  "architectures": [
+    "EfficientNet-B3",
+    "DenseNet121",
+    "RegNetY-3.2GF"
+  ],
+  "learning_rates": {
+    "EfficientNet-B3": 0.0005,
+    "DenseNet121": 0.0004,
+    "RegNetY-3.2GF": 0.0004
+  },
+  "label_smoothing": 0.1,
+  "cnn_image_size": 288,
+  "mix_prob": 0.5,
+  "ema_decay": 0.998,
+  "training": "AdamW wd=0.05, One-Cycle LR, AMP, grad-clip 2.0, MixUp/CutMix, EMA, TTA (h-flip)",
+  "split": "70/15/15 stratified after duplicate removal",
+  "radiomics": "binWidth=8, Original + LoG(1,3,5) + Wavelet; shape2D, firstorder, glcm, glrlm, glszm, gldm, ngtdm"
+}

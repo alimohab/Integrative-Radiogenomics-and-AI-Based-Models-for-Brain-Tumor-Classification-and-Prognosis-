@@ -1,0 +1,17 @@
+numpy==2.2.6
+pandas==2.3.3
+opencv-python==4.13.0.92
+scikit-learn==1.7.2
+xgboost==3.2.0
+shap==0.49.1
+pyradiomics==3.1.0+py312fix.363964e
+SimpleITK==2.5.8
+torch==2.11.0.dev20251223+cu130
+torchvision==0.25.0.dev20251223+cu130
+lightgbm==4.7.0
+lime==0.2.0.1
+scikit-image==0.25.2
+matplotlib==3.10.7
+seaborn==0.13.2
+joblib==1.5.2
+scipy==1.15.3

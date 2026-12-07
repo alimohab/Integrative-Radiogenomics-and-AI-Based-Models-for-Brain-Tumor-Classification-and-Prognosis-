@@ -1,0 +1,9 @@
+Best overall model: Ensemble (3 CNNs, TTA soft voting) (test accuracy 0.9872, macro F1 0.9871, ROC-AUC 0.9991)
+95% CI of best-model accuracy: [0.9796, 0.9949]
+Best radiomics model: XGBoost (macro F1 0.9409; v1: SVM 0.8928)
+Best single CNN: EfficientNet-B3 at 288 px (macro F1 0.9858; v1: EfficientNet-B0 0.9846)
+Deep vs radiomics F1 gap: +0.0449
+Hardest class for the best model: meningioma (sensitivity 0.9763, specificity 0.9925)
+Most informative radiomic image type (SHAP): log
+Most informative radiomic feature class (SHAP): firstorder
+Top 5 radiomic features (SHAP): log-sigma-1-0-mm-3D_firstorder_Median, wavelet-H_glcm_Correlation, log-sigma-3-0-mm-3D_firstorder_Median, wavelet-H_gldm_DependenceNonUniformityNormalized, original_glcm_MaximumProbability
