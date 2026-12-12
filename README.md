@@ -189,7 +189,7 @@ Only RegNetY-3.2GF clearly beats both baselines for energy inside the tumor. Eve
 
 ```text
 .
-├── brain-tumor-project.ipynb                    # Full pipeline, from data download to results
+├── brain-tumor-project.ipynb                    # Full pipeline, executed on Kaggle with outputs saved
 ├── predict.py                                   # Classify new images with the trained 3-CNN ensemble
 ├── samples/                                     # 15 test slices for the demo
 ├── requirements.txt                             # Python dependencies
@@ -208,20 +208,20 @@ Soft voting has no file of its own, because it averages the three CNNs. That is 
 
 ### How the brief maps to the repository
 
-Result files and figures are in `outputs_patient_split/results/` and `outputs_patient_split/figures/`. Notebook sections refer to `brain-tumor-project.ipynb`.
+Result files and figures are in `outputs_patient_split/results/` and `outputs_patient_split/figures/`. Cell numbers are the numbers in brackets, such as `[3]`, in `brain-tumor-project.ipynb`.
 
 | Brief requirement | Where to find it |
 |---|---|
 | Project proposal | [docs/proposal_brain_tumor.pdf](docs/proposal_brain_tumor.pdf) |
 | Task 1: Literature review | [docs/literature_review.pdf](docs/literature_review.pdf) |
-| Task 2: Data, QC, preprocessing, 70/15/15 split | Notebook §4–5 · `quality_control.csv` · `data_split.csv` · `data_overview.png` · `preprocessing_steps.png` · `augmentation.png` |
-| Task 3: Feature extraction | Notebook §6 and §9 · `radiomic_features.csv` · `EfficientNet-B3_deep_features.npy` |
-| Task 4: At least two models, one deep | 13 models · notebook §6.2, §8, §9 · `outputs_patient_split/models/` |
-| Task 5: Evaluation | Notebook §10 · `test_results.csv` · `per_class_metrics.csv` · `cross_validation.csv` · `confusion_matrices.png` · `roc_curves.png` |
-| Task 6: Explainability | Notebook, between §10.1 and §12 · `gradcam_*.png` · `lime_explanations.png` · `shap_*.png` · `gradcam_focus_summary.csv` |
+| Task 2: Data, QC, preprocessing, 70/15/15 split | Notebook cells 3–11 · `quality_control.csv` · `data_split.csv` · `data_overview.png` · `preprocessing_steps.png` · `augmentation.png` |
+| Task 3: Feature extraction | Notebook cells 12–13 and 19 · `radiomic_features.csv` · `EfficientNet-B3_deep_features.npy` |
+| Task 4: At least two models, one deep | 13 models · notebook cells 14, 16–17 and 19 · `outputs_patient_split/models/` |
+| Task 5: Evaluation | Notebook cells 20–25 · `test_results.csv` · `per_class_metrics.csv` · `cross_validation.csv` · `confusion_matrices.png` · `roc_curves.png` |
+| Task 6: Explainability | Notebook cells 26–30 · `gradcam_*.png` · `lime_explanations.png` · `shap_*.png` · `gradcam_focus_summary.csv` |
 | Task 7: Reproducible repository | This README · `requirements.txt` · `config.json` · `predict.py` |
 | Final report | [docs/final_report.pdf](docs/final_report.pdf) |
-| Presentation and demonstration | [docs/braintumor_present.pptx](docs/braintumor_present.pptx) · notebook §12 · `demo_predictions.png` · `predict.py` |
+| Presentation and demonstration | [docs/braintumor_present.pptx](docs/braintumor_present.pptx) · notebook cell 31 · `demo_predictions.png` · `predict.py` |
 
 ---
 
