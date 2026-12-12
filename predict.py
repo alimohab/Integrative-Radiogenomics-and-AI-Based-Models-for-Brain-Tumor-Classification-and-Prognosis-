@@ -1,13 +1,10 @@
-
+import glob
 import os
+import random
 import sys
 
-os.environ.setdefault("KAGGLEHUB_CACHE", os.path.abspath("kagglehub_cache"))
-
 import cv2
-import kagglehub
 import numpy as np
-import pandas as pd
 import torch
 from torchvision import models
 
@@ -40,7 +37,7 @@ def load_models():
 
     nets = {"EfficientNet-B3": effnet, "DenseNet121": densenet, "RegNetY-3.2GF": regnet}
     for name, net in nets.items():
-        net.load_state_dict(torch.load(f"outputs/models/{name}.pth", map_location="cpu"))
+        net.load_state_dict(torch.load(f"outputs_patient_split/models/{name}.pth", map_location="cpu"))
         net.eval()
     return list(nets.values())
 
@@ -73,9 +70,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         show(sys.argv[1], nets)
     else:
-        data = kagglehub.dataset_download("masoudnickparvar/brain-tumor-mri-dataset/versions/2")
-        split = pd.read_csv("outputs/results/data_split.csv")
-        test = split[split["split"] == "test"]
-        for name in CLASSES:
-            row = test[test["label"] == name].sample(1).iloc[0]
-            show(os.path.join(data, row["path"]), nets, name)
+        for name in CLASSES:  # one random test slice of each class
+            show(random.choice(glob.glob(f"samples/{name}/*.jpg")), nets, name)

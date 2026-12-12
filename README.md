@@ -85,7 +85,7 @@ We used the **Figshare Brain Tumor MRI Dataset** from the brief: 3,064 T1-weight
 | Source | Used for | Licence |
 |---|---|---|
 | [Figshare: brain tumor dataset](https://doi.org/10.6084/m9.figshare.1512427) (Cheng et al., 2015) | Training and all results in this README | CC BY 4.0 |
-| [Kaggle: Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset), version 2: Figshare and SARTAJ images | The `predict.py` demo | CC BY 4.0 |
+| [Kaggle: Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset), version 2: Figshare and SARTAJ images | JPEG copies of 15 Figshare test slices in `samples/`, for the `predict.py` demo | CC BY 4.0 |
 
 **Why not BraTS?** The brief recommends BraTS but allows Figshare when time or computing resources are limited. Figshare also has labels for all three tumor types in our task, while BraTS is mainly a glioma dataset.
 
@@ -279,11 +279,13 @@ On Linux or macOS, activate with `source .venv/bin/activate`. For GPU training, 
 The trained models are included, so no training is needed, and a CPU is enough.
 
 ```bash
-python predict.py                  # one random test image from each class
+python predict.py                  # one random sample from each class
 python predict.py path/to/scan.jpg # your own image
 ```
 
-The script prints the predicted class and the probability of each class, using an ensemble of the three CNNs saved in `outputs/models`, which were trained on the Kaggle dataset. Without an image path, it downloads the Kaggle dataset the first time. It always answers with one of the three tumor types, so do not use it on healthy scans or on images that are not brain MRI.
+The script prints the predicted class and the probability of each class, using the ensemble of the three CNNs saved in `outputs_patient_split/models`. Without an image path, it uses `samples/`: five slices of each tumor type, each from a different test patient, chosen at random. The file names are the slice numbers in the Figshare dataset. One of the 15, glioma `828.jpg`, is misclassified as meningioma.
+
+As a check, we ran the script on JPEG copies of 445 of the 450 test slices (the other five could not be matched). It classified 427 slices (95.96%) and 34 of 35 patients correctly, in line with the notebook. It always answers with one of the three tumor types, so do not use it on healthy scans or on images that are not brain MRI.
 
 ### Retrain everything
 
@@ -305,6 +307,7 @@ It also runs locally in Jupyter with an NVIDIA GPU and writes to `./outputs_pati
 ├── project2-braintumor-v4-patient-split.ipynb   # Full pipeline, with all outputs saved
 ├── project2-braintumor-v3-advanced.ipynb        # Pipeline on the Kaggle dataset
 ├── predict.py                                   # Demo: predict a tumor type from an image
+├── samples/                                     # 15 test slices for the demo
 ├── docs/
 │   ├── proposal.pdf
 │   ├── literature_review.pdf
@@ -315,7 +318,7 @@ It also runs locally in Jupyter with an NVIDIA GPU and writes to `./outputs_pati
 │   ├── figures/                                 # 21 figures
 │   ├── models/                                  # 12 trained model files
 │   └── results/                                 # Metrics, cross-validation, tests, data split, features
-└── outputs/                                     # Kaggle dataset results and demo models, same layout
+└── outputs/                                     # Kaggle dataset results and models, same layout
 ```
 
 Soft voting has no file of its own, because it averages the three CNNs. That is why there are 13 models but 12 model files.
@@ -344,7 +347,7 @@ With a strict split by patient, fine-tuned CNNs classify the three tumor types w
 
 Next steps:
 
-1. Repeat the evaluation over several patient splits, and test on an external dataset.
+1. Cross-validate the CNNs by patient, as already done for the radiomics models, and test on an external dataset.
 2. Extract radiomic features from the tumor region, using the tumor outlines.
 3. Calibrate the CNN probabilities, for example with temperature scaling.
 4. Use BraTS or UCSF-PDGM for tumor grading, IDH prediction and survival analysis, which would cover the radiogenomics and prognosis parts of the project title.
