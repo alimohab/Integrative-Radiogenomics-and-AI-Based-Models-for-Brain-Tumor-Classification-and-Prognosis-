@@ -1,0 +1,12 @@
+Split: by patient. Test set: 450 slices from 35 patients not seen in training
+Best model (chosen on validation): Ensemble (3 CNNs, TTA soft voting) (test accuracy 0.9578, macro F1 0.9535, ROC-AUC 0.9940)
+95% CI of its accuracy (patients resampled): [0.9162, 0.9870]
+Per-patient accuracy: 0.9714
+Best radiomics model: LightGBM (macro F1 0.8293)
+Best single CNN: EfficientNet-B3 at 288 px (macro F1 0.9487)
+Deep vs radiomics F1 gap: +0.1194
+Hardest class for the best model: meningioma (sensitivity 0.9192, specificity 0.9715)
+Grad-CAM energy inside the tumor (EfficientNet-B3): 0.065 (evenly spread 0.027, centre blob 0.066)
+Most informative radiomic image type (SHAP): log
+Most informative radiomic feature class (SHAP): glcm
+Top 5 radiomic features (SHAP): log-sigma-1-0-mm-3D_firstorder_Median, wavelet-H_glcm_Correlation, log-sigma-3-0-mm-3D_firstorder_Median, original_ngtdm_Coarseness, wavelet-H_firstorder_Median

@@ -1,0 +1,13 @@
+Model A (best on validation),Model B,A right / B wrong,A wrong / B right,McNemar p-value,Accuracy A - B,95% CI of A - B (patients)
+"Ensemble (3 CNNs, TTA soft voting)",LogReg,51,5,1.8169674900922531e-09,0.10222222222222221,"[0.0540, 0.1579]"
+"Ensemble (3 CNNs, TTA soft voting)",SVM,53,5,6.768693282210285e-10,0.10666666666666658,"[0.0478, 0.1867]"
+"Ensemble (3 CNNs, TTA soft voting)",RandomForest,53,4,2.0472322655497021e-10,0.10888888888888881,"[0.0608, 0.1689]"
+"Ensemble (3 CNNs, TTA soft voting)",ExtraTrees,53,5,6.768693282210285e-10,0.10666666666666658,"[0.0513, 0.1776]"
+"Ensemble (3 CNNs, TTA soft voting)",XGBoost,56,3,1.289397121166439e-11,0.11777777777777776,"[0.0610, 0.1909]"
+"Ensemble (3 CNNs, TTA soft voting)",LightGBM,57,5,9.35601783961436e-11,0.11555555555555552,"[0.0549, 0.1905]"
+"Ensemble (3 CNNs, TTA soft voting)",EfficientNet-B3,4,2,0.6830913983096086,0.004444444444444362,"[-0.0037, 0.0140]"
+"Ensemble (3 CNNs, TTA soft voting)",DenseNet121,6,1,0.13057001811573693,0.011111111111111072,"[0.0000, 0.0298]"
+"Ensemble (3 CNNs, TTA soft voting)",RegNetY-3.2GF,5,2,0.4496917979688908,0.006666666666666599,"[-0.0024, 0.0170]"
+"Ensemble (3 CNNs, TTA soft voting)",EfficientNet-B3 features + SVM,5,2,0.4496917979688908,0.006666666666666599,"[-0.0069, 0.0230]"
+"Ensemble (3 CNNs, TTA soft voting)",Fusion (radiomics + deep),5,3,0.7236736098317629,0.004444444444444362,"[-0.0069, 0.0203]"
+"Ensemble (3 CNNs, TTA soft voting)",Stacking ensemble,4,2,0.6830913983096086,0.004444444444444362,"[-0.0101, 0.0207]"
