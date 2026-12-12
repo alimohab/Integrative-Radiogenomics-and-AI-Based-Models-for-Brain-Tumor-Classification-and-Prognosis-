@@ -51,7 +51,7 @@ Running `python predict.py` with no argument classifies one random image of each
 
 The script always answers with one of the three tumor types, so do not use it on healthy scans or on images that are not brain MRI.
 
-**Re-run the full pipeline:** open `project2-braintumor-v4-patient-split.ipynb` and choose *Run All* (details in [How to reproduce](#how-to-reproduce)).
+**Re-run the full pipeline:** open `brain-tumor-project.ipynb` and choose *Run All* (details in [How to reproduce](#how-to-reproduce)).
 
 ---
 
@@ -189,8 +189,7 @@ Only RegNetY-3.2GF clearly beats both baselines for energy inside the tumor. Eve
 
 ```text
 .
-├── project2-braintumor-v4-patient-split.ipynb   # Full pipeline, executed end to end with outputs saved
-├── project2-braintumor-v3-advanced.ipynb        # Pipeline on the Kaggle dataset, split by image
+├── brain-tumor-project.ipynb                    # Full pipeline, from data download to results
 ├── predict.py                                   # Classify new images with the trained 3-CNN ensemble
 ├── samples/                                     # 15 test slices for the demo
 ├── requirements.txt                             # Python dependencies
@@ -202,24 +201,24 @@ Only RegNetY-3.2GF clearly beats both baselines for energy inside the tumor. Eve
 │   ├── models/                                  # 3 CNN weights (.pth) + 9 scikit-learn pipelines (.joblib)
 │   └── results/                                 # Metrics, CV, bootstrap CIs, McNemar, ECE, Grad-CAM overlap,
 │                                                # SHAP importance, data split, radiomic + deep features, summary.txt
-└── outputs/                                     # Output of the Kaggle-dataset notebook, not used in this README
+└── outputs/                                     # Output of a separate run on the Kaggle dataset, not used in this README
 ```
 
 Soft voting has no file of its own, because it averages the three CNNs. That is why there are 13 models but 12 model files.
 
 ### How the brief maps to the repository
 
-Result files and figures are in `outputs_patient_split/results/` and `outputs_patient_split/figures/`. Notebook sections refer to `project2-braintumor-v4-patient-split.ipynb`.
+Result files and figures are in `outputs_patient_split/results/` and `outputs_patient_split/figures/`. Notebook sections refer to `brain-tumor-project.ipynb`.
 
 | Brief requirement | Where to find it |
 |---|---|
-| Project proposal | [docs/proposal.pdf](docs/proposal.pdf) |
+| Project proposal | [docs/proposal_brain_tumor.pdf](docs/proposal_brain_tumor.pdf) |
 | Task 1: Literature review | [docs/literature_review.pdf](docs/literature_review.pdf) |
 | Task 2: Data, QC, preprocessing, 70/15/15 split | Notebook §4–5 · `quality_control.csv` · `data_split.csv` · `data_overview.png` · `preprocessing_steps.png` · `augmentation.png` |
 | Task 3: Feature extraction | Notebook §6 and §9 · `radiomic_features.csv` · `EfficientNet-B3_deep_features.npy` |
 | Task 4: At least two models, one deep | 13 models · notebook §6.2, §8, §9 · `outputs_patient_split/models/` |
 | Task 5: Evaluation | Notebook §10 · `test_results.csv` · `per_class_metrics.csv` · `cross_validation.csv` · `confusion_matrices.png` · `roc_curves.png` |
-| Task 6: Explainability | Notebook §11 · `gradcam_*.png` · `lime_explanations.png` · `shap_*.png` · `gradcam_focus_summary.csv` |
+| Task 6: Explainability | Notebook, between §10.1 and §12 · `gradcam_*.png` · `lime_explanations.png` · `shap_*.png` · `gradcam_focus_summary.csv` |
 | Task 7: Reproducible repository | This README · `requirements.txt` · `config.json` · `predict.py` |
 | Final report | [docs/final_report.pdf](docs/final_report.pdf) |
 | Presentation and demonstration | [docs/braintumor_present.pptx](docs/braintumor_present.pptx) · notebook §12 · `demo_predictions.png` · `predict.py` |
@@ -237,7 +236,7 @@ Result files and figures are in `outputs_patient_split/results/` and `outputs_pa
    pip install -r requirements.txt
    ```
    If PyTorch doesn't see your GPU, install the build that matches your CUDA version from https://pytorch.org first.
-2. **Run the notebook** `project2-braintumor-v4-patient-split.ipynb`.
+2. **Run the notebook** `brain-tumor-project.ipynb`.
    - **On Kaggle:** import it, turn on **GPU T4** and **Internet**, then choose *Save Version → Save & Run All*. The run takes about 2.5 hours and writes to `/kaggle/working/outputs_patient_split`.
    - **Locally:** choose *Run All* on a computer with an NVIDIA GPU. It writes to `./outputs_patient_split` and replaces the files there.
 
