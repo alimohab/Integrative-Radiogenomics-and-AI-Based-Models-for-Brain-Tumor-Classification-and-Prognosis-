@@ -53,12 +53,12 @@ A reproducible AI pipeline that classifies brain MRI slices into **glioma**, **m
 |---|---:|
 | Images indexed | 5,400 |
 | Unreadable images | 0 |
-| Exact duplicates removed (SHA-256 hash) | 179 |
+| Exact duplicates removed (MD5 hash of the image pixels) | 179 |
 | Duplicate hashes with conflicting labels | 0 |
 | **Images after QC** | **5,221** (glioma 1,779, meningioma 1,684, pituitary 1,758) |
 
 ### Split (`outputs/results/data_split.csv`)
-Stratified 70% / 15% / 15% split, made **after** duplicate removal, seed 42: train 3,654, validation 783, test 784. The radiomics models are also tuned with 5-fold stratified cross-validation on the training set.
+Stratified 70% / 15% / 15% split, made **after** duplicate removal, seed 42: train 3,654, validation 783, test 784. The radiomics models are tuned with 3-fold cross-validation on the training set, then assessed with 5-fold stratified cross-validation on the training and validation sets together.
 
 ---
 
@@ -69,10 +69,10 @@ Stratified 70% / 15% / 15% split, made **after** duplicate removal, seed 42: tra
    - **PyRadiomics, 565 features** inside the brain mask: `shape2D`, `firstorder`, `glcm`, `glrlm`, `glszm`, `gldm` and `ngtdm` features from the original image, LoG-filtered images (σ = 1, 3, 5 mm) and wavelet images, with `binWidth=8`.
    - **Deep features** from the penultimate layer of the fine-tuned RegNetY-3.2GF.
 3. **Models (13).**
-   - *Classical ML on radiomics:* Logistic Regression, SVM, Random Forest, ExtraTrees, XGBoost and LightGBM, each tuned by grid search with 5-fold stratified CV.
+   - *Classical ML on radiomics:* Logistic Regression, SVM, Random Forest, ExtraTrees, XGBoost and LightGBM, each tuned by grid search with 3-fold CV.
    - *Deep learning (transfer learning, 288 px):* EfficientNet-B3, DenseNet121 and RegNetY-3.2GF. Training uses AdamW (weight decay 0.05), One-Cycle learning rate, mixed precision, gradient clipping 2.0, label smoothing 0.1, MixUp/CutMix (p = 0.5), EMA weights (decay 0.998), 18 epochs, and horizontal-flip test-time augmentation.
    - *Hybrids and ensembles:* RegNetY deep features + SVM; fusion of radiomic and deep features with logistic regression; soft-voting ensemble of the 3 CNNs; stacking ensemble.
-4. **Evaluation.** Accuracy, precision, recall, macro F1, ROC-AUC, per-class sensitivity and specificity, confusion matrices, ROC curves, 5-fold CV, bootstrap 95% confidence intervals (2,000 resamples of the test set), McNemar tests between models, and expected calibration error (ECE).
+4. **Evaluation.** Accuracy, precision, recall, macro F1, ROC-AUC, per-class sensitivity and specificity, confusion matrices, ROC curves, 5-fold CV, bootstrap 95% confidence intervals (2,000 resamples of the test set for accuracy, 500 for macro F1), McNemar tests between models, and expected calibration error (ECE).
 5. **Explainability.** Grad-CAM for all three CNNs, including misclassified cases, and a quantitative check of how much of the Grad-CAM energy falls inside the brain mask; LIME superpixel explanations; SHAP for the radiomics model; Random Forest feature importance.
 6. **Demonstration.** Notebook section 12 runs the trained models on new images (`outputs/figures/demo_predictions.png`).
 
